@@ -10,6 +10,6 @@ public class Main {
         Pipeline pipeline = new Pipeline();
         pipeline.start(filePath);
 
-        MetricsServer.start(pipeline.getMetrics());
+        MetricsServer.start(pipeline);
     }
 }

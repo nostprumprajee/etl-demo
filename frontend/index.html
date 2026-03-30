@@ -1,30 +1,102 @@
 <!DOCTYPE html>
 <html>
 <head>
+    <meta charset="UTF-8">
     <title>ETL Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         body { font-family: Arial; padding: 20px; }
-        .box { margin: 10px 0; font-size: 20px; }
+        .box { margin: 10px 0; font-size: 18px; }
+        .pipeline { display: flex; gap: 20px; margin: 20px 0; }
+        .node {
+          padding: 15px;
+          border: 2px solid #333;
+          border-radius: 10px;
+          transition: 0.3s;
+        }
+        .active {
+          background-color: lightgreen;
+        }
+        button { margin-right: 10px; padding: 10px; }
     </style>
 </head>
 <body>
 
 <h1>🚀 ETL Live Dashboard</h1>
 
-<div class="box">Throughput: <span id="throughput">0</span> rows/sec</div>
+<div class="pipeline">
+    <div id="reader" class="node">Reader</div>
+    <div id="parser" class="node">Parser</div>
+    <div id="worker" class="node">Worker</div>
+    <div id="writer" class="node">Writer</div>
+</div>
+
+<div class="box">Throughput: <span id="throughput">0</span></div>
 <div class="box">Rows: <span id="rows">0</span></div>
 <div class="box">Errors: <span id="errors">0</span></div>
 <div class="box">Queue: <span id="queue">0</span></div>
 
-<script>
-    async function fetchMetrics() {
-      const res = await fetch("http://localhost:8080/metrics");
-      const data = await res.json();
+<h3>Controls</h3>
+<button onclick="toggleSlow(true)">🐢 Slow Mode</button>
+<button onclick="toggleSlow(false)">⚡ Normal Mode</button>
 
-      document.getElementById("throughput").innerText = data.throughput;
-      document.getElementById("rows").innerText = data.rows;
-      document.getElementById("errors").innerText = data.errors;
-      document.getElementById("queue").innerText = data.queue;
+<canvas id="chart" width="600" height="200"></canvas>
+
+<script>
+    let chartData = [];
+
+    const ctx = document.getElementById('chart').getContext('2d');
+    const chart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: [],
+        datasets: [{
+          label: 'Throughput',
+          data: [],
+          fill: false,
+          tension: 0.2
+        }]
+      }
+    });
+
+    function animatePipeline() {
+      const nodes = ["reader","parser","worker","writer"];
+      nodes.forEach(id => document.getElementById(id).classList.remove("active"));
+
+      const idx = Math.floor(Math.random() * nodes.length);
+      document.getElementById(nodes[idx]).classList.add("active");
+    }
+
+    async function fetchMetrics() {
+      try {
+        const res = await fetch("http://localhost:8080/metrics");
+        const data = await res.json();
+
+        document.getElementById("throughput").innerText = data.throughput;
+        document.getElementById("rows").innerText = data.rows;
+        document.getElementById("errors").innerText = data.errors;
+        document.getElementById("queue").innerText = data.queue;
+
+        // update graph
+        chart.data.labels.push('');
+        chart.data.datasets[0].data.push(data.throughput);
+
+        if (chart.data.labels.length > 20) {
+          chart.data.labels.shift();
+          chart.data.datasets[0].data.shift();
+        }
+
+        chart.update();
+
+        animatePipeline();
+
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    async function toggleSlow(enable) {
+      await fetch(`http://localhost:8080/control/slow?enable=${enable}`);
     }
 
     setInterval(fetchMetrics, 1000);
