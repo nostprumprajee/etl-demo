@@ -17,11 +17,12 @@ public class MetricsServer {
         // metrics API
         server.createContext("/metrics", exchange -> {
             String response = String.format(
-                    "{\"throughput\": %d, \"rows\": %d, \"errors\": %d, \"queue\": %d}",
+                    "{\"throughput\": %d, \"rows\": %d, \"errors\": %d, \"queue\": %d, \"memory\": %d}",
                     metrics.getThroughput(),
                     metrics.rowsProcessed.get(),
                     metrics.errors.get(),
-                    metrics.queueSize.get()
+                    metrics.queueSize.get(),
+                    metrics.getUsedMemoryMB()
             );
 
             exchange.getResponseHeaders().add("Access-Control-Allow-Origin", "*");

@@ -50,12 +50,18 @@
       type: 'line',
       data: {
         labels: [],
-        datasets: [{
-          label: 'Throughput',
-          data: [],
-          fill: false,
-          tension: 0.2
-        }]
+        datasets: [
+          {
+            label: 'Throughput',
+            data: [],
+            tension: 0.2
+          },
+          {
+            label: 'Memory (MB)',
+            data: [],
+            tension: 0.2
+          }
+        ]
       }
     });
 
@@ -80,6 +86,7 @@
         // update graph
         chart.data.labels.push('');
         chart.data.datasets[0].data.push(data.throughput);
+        chart.data.datasets[1].data.push(data.memory);
 
         if (chart.data.labels.length > 20) {
           chart.data.labels.shift();

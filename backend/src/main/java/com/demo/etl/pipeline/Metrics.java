@@ -13,4 +13,8 @@ public class Metrics {
         long elapsed = (System.currentTimeMillis() - startTime) / 1000;
         return elapsed == 0 ? 0 : rowsProcessed.get() / elapsed;
     }
+    public long getUsedMemoryMB() {
+        Runtime rt = Runtime.getRuntime();
+        return (rt.totalMemory() - rt.freeMemory()) / (1024 * 1024);
+    }
 }
