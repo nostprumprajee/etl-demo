@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ETL Dashboard</title>
+    <style>
+        body { font-family: Arial; padding: 20px; }
+        .box { margin: 10px 0; font-size: 20px; }
+    </style>
+</head>
+<body>
+
+<h1>🚀 ETL Live Dashboard</h1>
+
+<div class="box">Throughput: <span id="throughput">0</span> rows/sec</div>
+<div class="box">Rows: <span id="rows">0</span></div>
+<div class="box">Errors: <span id="errors">0</span></div>
+<div class="box">Queue: <span id="queue">0</span></div>
+
+<script>
+    async function fetchMetrics() {
+      const res = await fetch("http://localhost:8080/metrics");
+      const data = await res.json();
+
+      document.getElementById("throughput").innerText = data.throughput;
+      document.getElementById("rows").innerText = data.rows;
+      document.getElementById("errors").innerText = data.errors;
+      document.getElementById("queue").innerText = data.queue;
+    }
+
+    setInterval(fetchMetrics, 1000);
+</script>
+
+</body>
+</html>
